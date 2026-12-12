@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="A tiny game for little kids: tap Daddy's hand when his palm is up! Aiya! 哎吔!"
+    />
+    <meta name="theme-color" content="#ffc2d4" />
+    <title>Hit Daddy's Hand!</title>
+  </head>
+  <body>
+    <div id="app" data-screen="start" data-phase="idle" data-pose="down" data-hits="0">
+      <div id="sky" class="sky" aria-hidden="true"></div>
+
+      <header class="topbar">
+        <div id="progress" class="progress" role="img" aria-label="Hits: 0 of 3"></div>
+        <div class="top-actions">
+          <button id="btn-mute" class="icon-btn" type="button" aria-pressed="false" aria-label="Sound is on. Press to mute.">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
+              <g id="mute-on" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <path d="M16 9.5a4 4 0 0 1 0 5" />
+                <path d="M18.5 7a7.5 7.5 0 0 1 0 10" />
+              </g>
+              <path id="mute-off" d="M16 9l5 6m0-6l-5 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" hidden />
+            </svg>
+          </button>
+          <button id="btn-settings" class="icon-btn gear" type="button" aria-haspopup="dialog" aria-describedby="gear-hint" aria-label="Parent settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path
+                fill="currentColor"
+                d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm8.2 4.4v-2l-2.1-.5a6.6 6.6 0 0 0-.8-1.9l1.1-1.9-1.4-1.4-1.9 1.1a6.6 6.6 0 0 0-1.9-.8L12.7 3.5h-2l-.5 2.1a6.6 6.6 0 0 0-1.9.8L6.4 5.3 5 6.7l1.1 1.9a6.6 6.6 0 0 0-.8 1.9l-2.1.5v2l2.1.5c.2.7.5 1.3.8 1.9L5 18.3l1.4 1.4 1.9-1.1c.6.4 1.2.6 1.9.8l.5 2.1h2l.5-2.1c.7-.2 1.3-.5 1.9-.8l1.9 1.1 1.4-1.4-1.1-1.9c.4-.6.6-1.2.8-1.9l2.1-.5z"
+              />
+            </svg>
+          </button>
+          <span id="gear-hint" class="sr-only">Grown-ups only. With a mouse or finger, press and hold. With a keyboard, press Enter.</span>
+        </div>
+      </header>
+
+      <main id="stage" class="stage">
+        <section class="dad-zone">
+          <div id="dad" class="dad-wrap"></div>
+          <div id="bubble" class="bubble" hidden aria-hidden="true">
+            <span class="zh" lang="zh-HK"></span>
+            <span class="roman"></span>
+            <span class="en"></span>
+          </div>
+        </section>
+        <section class="hand-zone">
+          <button id="hand" class="hand" type="button" aria-label="Daddy's hand"></button>
+        </section>
+      </main>
+
+      <div id="fx" class="fx" aria-hidden="true"></div>
+
+      <section id="start" class="screen start" aria-labelledby="start-title">
+        <div class="card">
+          <div id="start-art" class="start-art" aria-hidden="true"></div>
+          <h1 id="start-title">Hit Daddy's Hand!</h1>
+          <p class="zh" lang="zh-HK">打爸爸隻手！</p>
+          <button id="btn-play" class="big-btn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor" /></svg>
+            <span>Play</span>
+          </button>
+          <p class="how">Tap Daddy's hand when his palm is facing up!</p>
+        </div>
+      </section>
+
+      <section id="win" class="screen win" role="dialog" aria-modal="true" aria-labelledby="win-title" hidden>
+        <div id="confetti" class="confetti" aria-hidden="true"></div>
+        <div class="card">
+          <div class="win-stars" aria-hidden="true"></div>
+          <h2 id="win-title">You win!</h2>
+          <p class="zh" lang="zh-HK">你贏啦！</p>
+          <button id="btn-again" class="big-btn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z" fill="currentColor" />
+            </svg>
+            <span>Play again</span>
+          </button>
+        </div>
+      </section>
+
+      <div id="live" class="sr-only" role="status" aria-live="polite"></div>
+
+      <dialog id="settings" class="settings" aria-labelledby="settings-title">
+        <form method="dialog" class="settings-inner">
+          <h2 id="settings-title">Parent settings</h2>
+          <p class="note">
+            Record Daddy's own voice for each line. Recordings stay on this device, in this browser. Nothing is uploaded.
+            Without a recording, the game uses the device's built-in voice.
+          </p>
+          <p id="voice-info" class="note voice-info"></p>
+          <ul id="rec-list" class="rec-list"></ul>
+          <p id="rec-error" class="rec-error" role="alert"></p>
+          <label class="check"><input id="calm" type="checkbox" /> <span>Calm mode (less movement, no teasing half-flips)</span></label>
+          <div class="settings-actions">
+            <button class="btn" value="close" autofocus>Done</button>
+          </div>
+        </form>
+      </dialog>
+    </div>
+    <noscript>This little game needs JavaScript to run.</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
