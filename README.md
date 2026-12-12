@@ -1,5 +1,7 @@
 # Hit Daddy's Hand! 打爸爸隻手！
 
+Play it: **<https://hit-daddys-hand.vercel.app>**
+
 A tiny web game for little kids, made from a real game between a dad and his young daughter.
 
 ## The story
