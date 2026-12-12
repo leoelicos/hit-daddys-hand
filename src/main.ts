@@ -1,6 +1,6 @@
 import "./style.css";
 import { Game, HITS_TO_WIN, defaultTiming, testTiming, type Handlers, type Phase, type Pose, type Timing } from "./game.ts";
-import { LINES, type LineId } from "./lines.ts";
+import { LINES, LinePicker, type LineId } from "./lines.ts";
 import { dadHtml, handDefs, handHtml, starSvg, type Mood } from "./art.ts";
 import { Voice } from "./voice.ts";
 import { initSettings } from "./settings.ts";
@@ -78,6 +78,7 @@ motionQuery.addEventListener("change", () => {
 
 // ---------- Sound ----------
 const voice = new Voice();
+const picker = new LinePicker();
 let muted = pref.get("muted") === "1";
 audio.setMuted(muted);
 function renderMute(): void {
@@ -217,16 +218,17 @@ const handlers: Handlers = {
     hand.classList.add("hit");
     setMood(n === 1 ? "ouch1" : n === 2 ? "ouch2" : "ouch3");
     setFlush(n);
-    showBubble(("hit" + n) as LineId, 2200);
+    const said = picker.pick(("hit" + Math.min(n, 3)) as "hit1" | "hit2" | "hit3");
+    showBubble(said, 2200);
     audio.unlock();
     audio.slap(n);
     audio.boing(n);
     audio.sparkle();
-    voice.play(("hit" + n) as LineId);
+    voice.play(said);
     burst(lastTap.x, lastTap.y, n);
     slots.forEach((s, i) => s.classList.toggle("filled", i < n));
     progress.setAttribute("aria-label", "Hits: " + n + " of " + HITS_TO_WIN);
-    announce("Hit " + n + " of " + HITS_TO_WIN + ". Daddy says " + LINES[("hit" + n) as LineId].roman + " " + LINES[("hit" + n) as LineId].en);
+    announce("Hit " + n + " of " + HITS_TO_WIN + ". Daddy says " + LINES[said].roman + " " + LINES[said].en);
     if (n >= HITS_TO_WIN) {
       flopTimer = window.setTimeout(() => {
         $("dad").classList.add("flop");
@@ -249,9 +251,10 @@ const handlers: Handlers = {
     const now = performance.now();
     if (now - lastMissVoice > 1800) {
       lastMissVoice = now;
-      voice.play("miss");
-      showBubble("miss", 1200);
-      announce(kind === "fake" ? "Daddy tricked you! Missed!" : "Missed! Wait for the palm to turn up.");
+      const said = picker.pick("miss");
+      voice.play(said);
+      showBubble(said, 1200);
+      announce((kind === "fake" ? "Daddy tricked you! " : "") + "Daddy says " + LINES[said].roman + " " + LINES[said].en);
     }
     moodTimer = window.setTimeout(() => {
       hand.classList.remove("wiggle");

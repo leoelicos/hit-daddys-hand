@@ -38,7 +38,7 @@ export class Voice {
   private buffers = new Map<LineId, AudioBuffer>();
   private source: AudioBufferSourceNode | HTMLAudioElement | undefined;
   /** Test hook: every line that was asked to play. */
-  readonly log: { id: LineId; via: "recording" | "tts" }[] = [];
+  readonly log: { id: LineId; zh: string; via: "recording" | "tts" }[] = [];
 
   setRecordings(list: Recording[]): void {
     this.recordings.clear();
@@ -101,10 +101,10 @@ export class Voice {
     this.stop();
     const rec = this.recordings.get(id);
     if (rec) {
-      this.log.push({ id, via: "recording" });
+      this.log.push({ id, zh: LINES[id].zh, via: "recording" });
       void this.playRecording(rec);
     } else {
-      this.log.push({ id, via: "tts" });
+      this.log.push({ id, zh: LINES[id].zh, via: "tts" });
       this.speak(id);
     }
   }

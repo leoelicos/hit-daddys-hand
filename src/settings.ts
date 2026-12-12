@@ -1,4 +1,4 @@
-import { LINES, LINE_IDS, type LineId } from "./lines.ts";
+import { GROUPS, LINES, type LineId } from "./lines.ts";
 import * as audio from "./audio.ts";
 import * as store from "./store.ts";
 import { canRecord, RecordError, startRecording, type ActiveRecording } from "./recorder.ts";
@@ -82,7 +82,14 @@ export function initSettings(opts: Options): void {
 
   function render(): void {
     list.replaceChildren();
-    for (const id of LINE_IDS) {
+    for (const group of GROUPS) {
+      const head = document.createElement("li");
+      head.className = "rec-group";
+      head.setAttribute("role", "heading");
+      head.setAttribute("aria-level", "3");
+      head.textContent = group.title;
+      list.append(head);
+      for (const id of group.lines) {
       const line = LINES[id];
       const rec = recordings.get(id);
       const li = document.createElement("li");
@@ -107,27 +114,28 @@ export function initSettings(opts: Options): void {
         '<button type="button" class="btn danger" data-act="delete">Delete</button></div>';
       (li.querySelector(".zh") as HTMLElement).textContent = line.zh;
       (li.querySelector(".roman") as HTMLElement).textContent = line.roman;
-      (li.querySelector(".where") as HTMLElement).textContent = line.where + " · " + line.en;
+      (li.querySelector(".where") as HTMLElement).textContent = line.en;
       (li.querySelector("[data-status]") as HTMLElement).textContent = status;
       const play = li.querySelector('[data-act="play"]') as HTMLButtonElement;
       const record = li.querySelector('[data-act="record"]') as HTMLButtonElement;
       const del = li.querySelector('[data-act="delete"]') as HTMLButtonElement;
-      play.setAttribute("aria-label", "Play " + line.where + " line");
+      play.setAttribute("aria-label", "Play " + group.title + ": " + line.zh);
       play.disabled = busy;
       record.textContent = isRecording ? "Stop" : rec ? "Re-record" : "Record";
-      record.setAttribute("aria-label", (isRecording ? "Stop recording " : rec ? "Re-record " : "Record ") + line.where + " line");
+      record.setAttribute("aria-label", (isRecording ? "Stop recording " : rec ? "Re-record " : "Record ") + group.title + ": " + line.zh);
       record.disabled = !recordable || (busy && !isRecording);
       record.classList.toggle("is-recording", isRecording);
       del.hidden = !rec;
       del.disabled = busy;
-      del.setAttribute("aria-label", "Delete my recording of the " + line.where + " line");
+      del.setAttribute("aria-label", "Delete my recording of the " + group.title + ": " + line.zh);
       play.addEventListener("click", () => {
         audio.unlock();
         voice.play(id);
       });
       record.addEventListener("click", () => void toggleRecord(id));
       del.addEventListener("click", () => void deleteRecording(id));
-      list.append(li);
+        list.append(li);
+      }
     }
     if (!recordable) {
       errorEl.textContent = "This browser cannot record audio, so Daddy's voice recording is not available here. The built-in voice will be used.";

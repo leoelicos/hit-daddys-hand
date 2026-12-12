@@ -44,7 +44,7 @@ test("tapping while the palm is down is harmless and playful", async ({ page }) 
   await expect(app(page)).toHaveAttribute("data-phase", "down");
   await page.locator("#hand").click();
   await expect(page.locator("#bubble")).toBeVisible();
-  await expect(page.locator("#bubble .zh")).toHaveText("唔中！");
+  expect(["唔中！", "慢咗啦！", "嘻嘻，捉唔到！"]).toContain(await page.locator("#bubble .zh").textContent());
   await expect(page.locator("#dad")).toHaveAttribute("data-mood", "giggle");
   await expect(app(page)).toHaveAttribute("data-hits", "0");
   await expect(app(page)).toHaveAttribute("data-phase", "down");
@@ -66,16 +66,17 @@ test("three hits make Daddy more and more dramatic, then she wins", async ({ pag
   await page.goto("/?test=1&react=600");
   await page.getByRole("button", { name: "Play" }).click();
 
+  // Each hit says one random line from that hit's pool.
   const expected = [
-    { mood: "ouch1", zh: "哎吔！" },
-    { mood: "ouch2", zh: "哎吔好痛啊！" },
-    { mood: "ouch3", zh: "哎吔吔吔！好痛呀！" },
+    { mood: "ouch1", pool: ["哎吔！", "哎呀！", "好痛呀！"] },
+    { mood: "ouch2", pool: ["哎吔好痛啊！", "哎呀我隻手呀！", "痛死我啦！"] },
+    { mood: "ouch3", pool: ["哎吔吔吔！好痛呀！", "救命呀！我隻手呀！", "哎呀呀呀！痛到飛起！"] },
   ];
   for (const [i, step] of expected.entries()) {
     await hitOnce(page);
     await expect(app(page)).toHaveAttribute("data-hits", String(i + 1));
     await expect(page.locator("#dad")).toHaveAttribute("data-mood", step.mood);
-    await expect(page.locator("#bubble .zh")).toHaveText(step.zh);
+    expect(step.pool).toContain(await page.locator("#bubble .zh").textContent());
     await expect(page.locator("#hand")).toHaveClass(/hit/);
     await expect(page.locator("#progress .slot.filled")).toHaveCount(i + 1);
   }
@@ -88,8 +89,10 @@ test("three hits make Daddy more and more dramatic, then she wins", async ({ pag
   await expect(again).toBeFocused();
 
   // The Cantonese lines were requested in order (recordings win over speech when present).
-  const log = await page.evaluate(() => (window as unknown as { __hdh: { log: { id: string; via: string }[] } }).__hdh.log);
-  expect(log.map((l) => l.id)).toEqual(["hit1", "hit2", "hit3", "win"]);
+  const log = await page.evaluate(() => (window as unknown as { __hdh: { log: { id: string; zh: string; via: string }[] } }).__hdh.log);
+  expect(log).toHaveLength(4);
+  log.slice(0, 3).forEach((entry, i) => expect(expected[i].pool).toContain(entry.zh));
+  expect(log[3].id).toBe("win");
   expect(log.every((l) => l.via === "tts")).toBe(true);
 
   await again.click();
@@ -155,3 +158,35 @@ for (const vp of viewports) {
     expect(bubble.x + bubble.width).toBeLessThanOrEqual(vp.width + 1);
   });
 }
+
+test("Daddy's lines vary between rounds and never repeat the one just said", async ({ page }) => {
+  await page.goto("/?test=1&react=200");
+  const pools: Record<string, string[]> = {
+    hit1: ["哎吔！", "哎呀！", "好痛呀！"],
+    hit2: ["哎吔好痛啊！", "哎呀我隻手呀！", "痛死我啦！"],
+    hit3: ["哎吔吔吔！好痛呀！", "救命呀！我隻手呀！", "哎呀呀呀！痛到飛起！"],
+  };
+  const seen: Record<string, Set<string>> = { hit1: new Set(), hit2: new Set(), hit3: new Set() };
+  const rounds = 7;
+  for (let round = 0; round < rounds; round++) {
+    if (round === 0) await page.getByRole("button", { name: "Play" }).click();
+    else await page.getByRole("button", { name: "Play again" }).click();
+    for (const [i, group] of ["hit1", "hit2", "hit3"].entries()) {
+      await hitOnce(page);
+      await expect(app(page)).toHaveAttribute("data-hits", String(i + 1));
+      const zh = (await page.locator("#bubble .zh").textContent())!;
+      expect(pools[group]).toContain(zh);
+      seen[group].add(zh);
+    }
+    await expect(page.locator("#win")).toBeVisible();
+  }
+  for (const group of ["hit1", "hit2", "hit3"]) expect(seen[group].size, group + " should use more than one line").toBeGreaterThan(1);
+
+  // No line is said twice in a row within its pool.
+  const log = await page.evaluate(() => (window as unknown as { __hdh: { log: { id: string; zh: string }[] } }).__hdh.log);
+  const hits = log.filter((l) => l.id !== "win" && !l.id.startsWith("miss"));
+  for (let i = 1; i < hits.length; i++) {
+    const samePool = hits[i].id.replace(/[bc]$/, "") === hits[i - 1].id.replace(/[bc]$/, "");
+    if (samePool) expect(hits[i].zh).not.toBe(hits[i - 1].zh);
+  }
+});

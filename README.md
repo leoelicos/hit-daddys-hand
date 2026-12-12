@@ -6,11 +6,13 @@ A tiny web game for little kids, made from a real game between a dad and his you
 
 ## The story
 
-Dad holds his palm face up. His daughter has to hit it before he flips it back down.
+Dad holds his palm face up. His daughter has to hit it before he flips it back down. Each hit, Dad says something in Cantonese, and it gets more and more dramatic:
 
-- **First hit:** Dad says **"Aiya!"** (哎吔！).
-- **Second hit:** **"哎吔好痛啊！"** (*Aiya, hou tung aa!*, "ouch, that really hurts!").
-- **Third hit:** much more dramatic. **"哎吔吔吔！好痛呀！"** Dad flops over, stars spin round his head, and comic tears fly out. Then she wins!
+- **First hit (mild):** 哎吔！ (*Ai-ya!*), 哎呀！ (*Ai-yaa!*) or 好痛呀！ (*Hou tung aa!*)
+- **Second hit (more):** 哎吔好痛啊！ (*Ai-ya, hou tung aa!*), 哎呀我隻手呀！ (*Ai-yaa, ngo zek sau aa!*) or 痛死我啦！ (*Tung sei ngo laa!*)
+- **Third hit (dramatic):** 哎吔吔吔！好痛呀！ (*Ai-ya-ya-ya! Hou tung aa!*), 救命呀！我隻手呀！ (*Gau meng aa! Ngo zek sau aa!*) or 哎呀呀呀！痛到飛起！ (*Ai-ya-ya-yaa! Tung dou fei hei!*). Dad flops over, stars spin round his head, and comic tears fly out. Then she wins!
+
+A missed tap gets a cheeky 唔中！ (*M jung!*), 慢咗啦！ (*Maan zo laa!*) or 嘻嘻，捉唔到！ (*Hei hei, zuk m dou!*). Daddy picks a random line from the pool for that moment, and never says the same line twice in a row.
 
 This is that game on a screen, for the days Dad is not around, or for showing Grandma.
 
@@ -41,7 +43,7 @@ Sound only starts after the first tap on **Play**, because browsers do not allow
 
 ### Record Daddy's voice
 
-Press and hold the small grey **gear** in the top corner for about a second (or press Enter on it with a keyboard). Under **Parent settings** you can **Record**, **Play**, **Re-record** and **Delete** a recording for each line: first hit, second hit, third hit, "missed" and "you win". Recordings are kept in the browser's IndexedDB on that device only. **Nothing is uploaded**, there is no backend, and there is no tracking. If the microphone is blocked or missing, a friendly message appears and the built-in voice is used.
+Press and hold the small grey **gear** in the top corner for about a second (or press Enter on it with a keyboard). Under **Parent settings** you can **Record**, **Play**, **Re-record** and **Delete** a recording for each of the 13 lines, grouped by moment: first hit, second hit, third hit, missed and when she wins. Each line falls back to the built-in voice on its own, so you can record just the ones you like. Recordings are kept in the browser's IndexedDB on that device only. **Nothing is uploaded**, there is no backend, and there is no tracking. If the microphone is blocked or missing, a friendly message appears and the built-in voice is used.
 
 Recordings are per browser and per device. Record on the phone or tablet your daughter will play on.
 
@@ -92,6 +94,7 @@ Vite + TypeScript, no framework, no runtime dependencies. The art is inline SVG.
 | File | What it does |
 | --- | --- |
 | `src/game.ts` | Rules and timing (no DOM). Random palm-up window of 1.2 to 1.8 seconds that gets 10% shorter after each hit, plus a forgiving 0.25 second grace. |
+| `src/lines.ts` | Daddy's Cantonese lines, grouped into pools, and the random picker that avoids repeats. |
 | `src/art.ts` | Daddy's face (with a mood for every reaction) and the two-sided hand, as SVG. |
 | `src/audio.ts` | Web Audio sound effects. |
 | `src/voice.ts` | Picks the Cantonese voice, plays recordings or speech. |
