@@ -32,7 +32,7 @@ test("record, hear, re-record and delete Daddy's voice (stored on the device)", 
   await expect(page.locator("#voice-info")).not.toBeEmpty();
 
   const hit1 = row(page, "hit1");
-  await expect(hit1.locator("[data-status]")).toHaveText("Using the built-in voice");
+  await expect(hit1.locator("[data-status]")).toHaveText("Using the built-in Cantonese clip");
   await expect(hit1.locator('[data-act="delete"]')).toBeHidden();
 
   await hit1.locator('[data-act="record"]').click();
@@ -53,7 +53,7 @@ test("record, hear, re-record and delete Daddy's voice (stored on the device)", 
   await page.reload();
   await openSettings(page);
   await expect(row(page, "hit1").locator("[data-status]")).toContainText("Your recording");
-  await expect(row(page, "hit2").locator("[data-status]")).toHaveText("Using the built-in voice");
+  await expect(row(page, "hit2").locator("[data-status]")).toHaveText("Using the built-in Cantonese clip");
 
   // The game uses the recordings on a hit. Record the other two first-hit lines too,
   // because the game picks a random line from the first-hit pool.
@@ -76,19 +76,20 @@ test("record, hear, re-record and delete Daddy's voice (stored on the device)", 
   expect(["hit1", "hit1b", "hit1c"]).toContain(log2.at(-1)!.id);
   expect(log2.at(-1)!.via).toBe("recording");
 
-  // A line without a recording falls back to the built-in voice.
+  // A line without a recording falls back to the bundled Cantonese clip (never English speech).
   await expect(page.locator("#app")).toHaveAttribute("data-phase", "up");
   await page.locator("#hand").click();
-  const log3 = await page.evaluate(() => (window as unknown as Hdh).__hdh.log);
-  expect(log3.at(-1)!.via).toBe("tts");
+  await expect
+    .poll(async () => (await page.evaluate(() => (window as unknown as Hdh).__hdh.log)).at(-1)!.via)
+    .toBe("clip");
 
   // Delete it again.
   await openSettings(page);
   await row(page, "hit1").locator('[data-act="delete"]').click();
-  await expect(row(page, "hit1").locator("[data-status]")).toHaveText("Using the built-in voice");
+  await expect(row(page, "hit1").locator("[data-status]")).toHaveText("Using the built-in Cantonese clip");
   await page.reload();
   await openSettings(page);
-  await expect(row(page, "hit1").locator("[data-status]")).toHaveText("Using the built-in voice");
+  await expect(row(page, "hit1").locator("[data-status]")).toHaveText("Using the built-in Cantonese clip");
 });
 
 test("no microphone permission: a friendly message, nothing breaks", async ({ page }) => {
@@ -99,7 +100,7 @@ test("no microphone permission: a friendly message, nothing breaks", async ({ pa
   await openSettings(page);
   await row(page, "hit2").locator('[data-act="record"]').click();
   await expect(page.locator("#rec-error")).toContainText("microphone is blocked");
-  await expect(row(page, "hit2").locator("[data-status]")).toHaveText("Using the built-in voice");
+  await expect(row(page, "hit2").locator("[data-status]")).toHaveText("Using the built-in Cantonese clip");
   await expect(row(page, "hit2").locator('[data-act="record"]')).toBeEnabled();
 });
 

@@ -33,13 +33,17 @@ Works on phones from 320px wide, in portrait and landscape, and on tablets and d
 
 Each line is played in this order of preference:
 
-1. **Daddy's own recording**, if a grown-up has made one (see below).
-2. **The device's Cantonese text-to-speech voice** through the browser's Web Speech API. The game picks a `zh-HK` voice (or any `yue` Cantonese voice) first, then `zh-TW` / Traditional Chinese, then any other Chinese voice. Rate and pitch change with each hit so Dad sounds more and more dramatic.
-3. If the device has no Chinese voice at all, it says the English-letter version ("Aiya!") instead.
+1. **Daddy's own recording**, if a grown-up has made one for that line (see below).
+2. **A bundled Cantonese clip.** The game ships a recording of every one of the 13 lines in `public/voice/`, made with the Hong Kong male neural voice `zh-HK-WanLungNeural` (Microsoft Edge's online text-to-speech, via `edge-tts`). So Daddy speaks Cantonese on every device, even one with no Cantonese voice installed. The clips are mono, 24 kHz, 48 kbps (about 120 KB in total) and are fetched as soon as **Play** is pressed, then decoded with the Web Audio API so they start straight away.
+3. **The device's Cantonese speech voice** (`zh-HK` or `yue`), only if a clip cannot be loaded.
 
-The fun sound effects (slap, boing, whoosh, giggle, sparkle, fanfare) are made live with the Web Audio API. There are no audio files.
+The game never speaks the English-letter romanisation and never uses an English or Mandarin voice. If nothing can be played, the caption still shows what Daddy says and the line is silent.
+
+The fun sound effects (slap, boing, whoosh, giggle, sparkle, fanfare) are made live with the Web Audio API.
 
 Sound only starts after the first tap on **Play**, because browsers do not allow it before that.
+
+To regenerate the clips, install `edge-tts` and run it once per line, for example `edge-tts --voice zh-HK-WanLungNeural --rate=-5% --pitch=-2Hz --text "哎吔！" --write-media hit1.mp3`, then trim silence and convert to mono 48 kbps with ffmpeg. The service sometimes returns no audio for a line, so retry.
 
 ### Record Daddy's voice
 
@@ -56,7 +60,7 @@ Recordings are per browser and per device. Record on the phone or tablet your da
 
 ## Limitations
 
-- **Cantonese voice availability varies.** iOS and iPadOS usually include a Hong Kong Cantonese voice ("Sinji"). Android with Google text-to-speech usually has `yue-HK` or `zh-HK`. Windows and macOS have one if the language voice is installed. Many Linux and some Chrome desktop setups have no Chinese voice. Then the game falls back as described above. **Recording Daddy's own voice is the best fix, and nicer anyway.**
+- **Cantonese audio** no longer depends on the device: the bundled clips play everywhere. The device's speech voice is only a backup if a clip fails to load.
 - Recording needs a secure page (https or localhost) and microphone permission.
 - Safari may keep recordings for only about a week if the site is not used (its storage rules).
 
@@ -97,7 +101,7 @@ Vite + TypeScript, no framework, no runtime dependencies. The art is inline SVG.
 | `src/lines.ts` | Daddy's Cantonese lines, grouped into pools, and the random picker that avoids repeats. |
 | `src/art.ts` | Daddy's face (with a mood for every reaction) and the two-sided hand, as SVG. |
 | `src/audio.ts` | Web Audio sound effects. |
-| `src/voice.ts` | Picks the Cantonese voice, plays recordings or speech. |
+| `src/voice.ts` | Plays Daddy's recording, else the bundled Cantonese clip, else a zh-HK speech voice. |
 | `src/recorder.ts`, `src/store.ts` | MediaRecorder and IndexedDB for Daddy's own voice. |
 | `src/settings.ts` | The parent settings dialog. |
 | `src/main.ts` | Wires the game to the screen. |

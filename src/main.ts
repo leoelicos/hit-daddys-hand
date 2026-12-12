@@ -319,6 +319,7 @@ function handleTap(x?: number, y?: number): void {
 
 $("btn-play").addEventListener("click", () => {
   audio.unlock();
+  voice.preload();
   audio.sparkle();
   startRound();
 });

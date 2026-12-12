@@ -103,7 +103,7 @@ export function initSettings(opts: Options): void {
           ? "Waiting for the microphone…"
           : rec
             ? "Your recording (" + (rec.ms / 1000).toFixed(1) + "s)"
-            : "Using the built-in voice";
+            : "Using the built-in Cantonese clip";
       li.innerHTML =
         '<div class="rec-text"><span class="zh" lang="zh-HK"></span> <span class="roman"></span>' +
         '<small class="where"></small></div>' +
@@ -138,7 +138,7 @@ export function initSettings(opts: Options): void {
       }
     }
     if (!recordable) {
-      errorEl.textContent = "This browser cannot record audio, so Daddy's voice recording is not available here. The built-in voice will be used.";
+      errorEl.textContent = "This browser cannot record audio, so Daddy's voice recording is not available here. The built-in Cantonese clip will be used.";
     }
   }
 
@@ -176,9 +176,9 @@ export function initSettings(opts: Options): void {
       if (err instanceof RecordError) {
         errorEl.textContent =
           err.kind === "denied"
-            ? "The microphone is blocked. Allow microphone access for this page in the browser's settings, then try again. The built-in voice will be used until then."
+            ? "The microphone is blocked. Allow microphone access for this page in the browser's settings, then try again. The built-in Cantonese clip will be used until then."
             : err.kind === "no-device"
-              ? "No microphone was found on this device. The built-in voice will be used."
+              ? "No microphone was found on this device. The built-in Cantonese clip will be used."
               : err.message;
       } else {
         errorEl.textContent = "Something went wrong while recording. Please try again.";
@@ -192,7 +192,7 @@ export function initSettings(opts: Options): void {
     voice.deleteRecording(id);
     await store.remove(id);
     render();
-    announce("Recording deleted. The built-in voice will be used.");
+    announce("Recording deleted. The built-in Cantonese clip will be used.");
   }
 
   function announce(text: string): void {

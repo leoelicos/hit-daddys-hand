@@ -93,7 +93,9 @@ test("three hits make Daddy more and more dramatic, then she wins", async ({ pag
   expect(log).toHaveLength(4);
   log.slice(0, 3).forEach((entry, i) => expect(expected[i].pool).toContain(entry.zh));
   expect(log[3].id).toBe("win");
-  expect(log.every((l) => l.via === "tts")).toBe(true);
+  await expect
+    .poll(async () => (await page.evaluate(() => (window as unknown as { __hdh: { log: { via: string }[] } }).__hdh.log)).map((l) => l.via))
+    .toEqual(["clip", "clip", "clip", "clip"]);
 
   await again.click();
   await expect(app(page)).toHaveAttribute("data-screen", "play");
